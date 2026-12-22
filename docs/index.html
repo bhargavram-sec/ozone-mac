@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ozone for Mac — Native Trackpad Edge &amp; Corner Controls</title>
+  <meta name="description" content="Turn the outer edges and corners of your MacBook trackpad into tactile hardware controls for volume, brightness, keyboard light, and media scrubbing. Pure Swift, 12 MB RAM." />
+  <link rel="icon" type="image/png" href="ozone-icon.png" />
+  <style>
+    :root {
+      --bg: #060b14;
+      --card: rgba(15, 25, 42, 0.72);
+      --border: rgba(120, 210, 255, 0.16);
+      --cyan: #5ce1ff;
+      --cyan-soft: rgba(92, 225, 255, 0.14);
+      --text: #f3f7fc;
+      --muted: #94a6be;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.22), transparent),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--text); }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.92rem; margin-left: 22px; transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .hero { text-align: center; padding: 56px 0 44px; }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--cyan-soft); border: 1px solid rgba(92, 225, 255, 0.3);
+      color: var(--cyan); font-size: 0.82rem; font-weight: 600; margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(2.3rem, 5vw, 3.7rem);
+      letter-spacing: -0.03em; line-height: 1.1; font-weight: 800;
+      margin-bottom: 18px;
+    }
+    h1 span {
+      background: linear-gradient(135deg, #ffffff 20%, #5ce1ff 90%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      max-width: 630px; margin: 0 auto 32px;
+      color: var(--muted); font-size: 1.12rem;
+    }
+
+    .cta-row {
+      display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center;
+      margin-bottom: 26px;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, #38bdf8, #22d3ee);
+      color: #04101d; font-weight: 700; font-size: 1rem;
+      padding: 14px 28px; border-radius: 14px; text-decoration: none;
+      box-shadow: 0 10px 32px rgba(56, 189, 248, 0.32);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 38px rgba(56, 189, 248, 0.45); }
+    .meta-note { color: var(--muted); font-size: 0.83rem; margin-bottom: 34px; }
+
+    .terminal-card {
+      max-width: 690px; margin: 0 auto 56px;
+      background: rgba(9, 16, 28, 0.9);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 20px; text-align: left;
+    }
+    .term-tabs { display: flex; gap: 10px; margin-bottom: 12px; font-size: 0.8rem; }
+    .term-tab {
+      background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,0.1);
+      padding: 4px 12px; border-radius: 999px; cursor: pointer; font-weight: 600;
+    }
+    .term-tab.active { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(92,225,255,0.35); }
+    .cmd-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 0.88rem;
+      color: #dff7ff; overflow-x: auto;
+    }
+    .copy-btn {
+      background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid rgba(255,255,255,0.14);
+      padding: 6px 13px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; flex-shrink: 0;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.15); }
+
+    /* Interactive Trackpad Visual */
+    .trackpad-wrap {
+      max-width: 580px; margin: 0 auto 64px;
+      background: linear-gradient(180deg, rgba(22, 34, 55, 0.8), rgba(11, 18, 32, 0.9));
+      border: 1.5px solid rgba(130, 215, 255, 0.25);
+      border-radius: 26px; aspect-ratio: 16 / 10;
+      position: relative; overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+    .rim { position: absolute; background: rgba(92, 225, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 600; color: var(--cyan); }
+    .rim-top { top: 0; left: 0; right: 0; height: 12%; border-bottom: 1px dashed rgba(92,225,255,0.35); }
+    .rim-bottom { bottom: 0; left: 0; right: 0; height: 13%; border-top: 1px dashed rgba(92,225,255,0.35); }
+    .rim-left { top: 12%; bottom: 13%; left: 0; width: 12%; border-right: 1px dashed rgba(92,225,255,0.35); writing-mode: vertical-rl; transform: rotate(180deg); }
+    .rim-right { top: 12%; bottom: 13%; right: 0; width: 12%; border-left: 1px dashed rgba(92,225,255,0.35); writing-mode: vertical-rl; }
+    .corner-tag {
+      position: absolute; font-size: 0.7rem; font-weight: 700;
+      background: rgba(92, 225, 255, 0.22); color: #fff;
+      padding: 3px 8px; border-radius: 7px; border: 1px solid rgba(92,225,255,0.4);
+    }
+    .c-tl { top: 8px; left: 10px; }
+    .c-tr { top: 8px; right: 10px; }
+    .c-bl { bottom: 8px; left: 10px; }
+    .c-br { bottom: 8px; right: 10px; }
+    .pad-center {
+      position: absolute; inset: 18%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: var(--muted); font-size: 0.9rem; text-align: center;
+    }
+    .hud-mock {
+      margin-top: 14px; display: inline-flex; align-items: center; gap: 12px;
+      background: rgba(20, 28, 44, 0.92); border: 1px solid rgba(255,255,255,0.16);
+      padding: 9px 18px; border-radius: 999px; box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      color: var(--text); font-size: 0.82rem; font-weight: 600;
+    }
+    .hud-bar { width: 110px; height: 5px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
+    .hud-fill { width: 72%; height: 100%; background: #fff; border-radius: 99px; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px; margin-bottom: 64px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px;
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+
+    .section-title { text-align: center; font-size: 1.75rem; font-weight: 800; margin-bottom: 24px; letter-spacing: -0.02em; }
+
+    table {
+      width: 100%; border-collapse: collapse; margin-bottom: 64px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    }
+    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.93rem; }
+    th { color: var(--muted); font-weight: 600; background: rgba(255,255,255,0.03); }
+    .highlight { color: var(--cyan); font-weight: 700; }
+
+    footer {
+      text-align: center; padding: 36px 0 52px; color: var(--muted);
+      font-size: 0.86rem; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    footer a { color: var(--cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a class="brand" href="#">
+        <img src="ozone-icon.png" alt="Ozone Icon" />
+        <span>Ozone</span>
+      </a>
+      <div class="nav-links">
+        <a href="#gestures">Gestures</a>
+        <a href="#performance">12 MB RAM</a>
+        <a href="https://github.com/bhargavram-sec/ozone-mac/releases">Releases</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="pill-badge">◎ Pure Native Swift · 12 MB RAM · Universal macOS 14+</div>
+      <h1><span>Your trackpad's outer rim,<br/>turned into tactile hardware dials.</span></h1>
+      <p class="subtitle">
+        Slide the ultra-thin outer border of your MacBook or Magic Trackpad to adjust volume, brightness, keyboard backlight, and scrub media timelines—with Force Touch haptic ticks and zero cursor drift.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com/bhargavram-sec/ozone-mac/releases/latest/download/Ozone-1.0.0.dmg">
+          ⬇ Download Ozone for macOS (.dmg)
+        </a>
+      </div>
+      <div class="meta-note">v1.0.0 · Universal Binary (Apple Silicon M1–M5 &amp; Intel) · Free · 1.3 MB</div>
+
+      <div class="terminal-card">
+        <div class="term-tabs">
+          <button class="term-tab active" onclick="setCmd('brew', this)">Homebrew (Recommended)</button>
+          <button class="term-tab" onclick="setCmd('curl', this)">1-Line Terminal Install</button>
+        </div>
+        <div class="cmd-row">
+          <code id="cmdText">brew install --cask --no-quarantine bhargavram-sec/ozone/ozone</code>
+          <button class="copy-btn" onclick="copyCmd(this)">Copy</button>
+        </div>
+      </div>
+
+      <div class="trackpad-wrap" id="gestures">
+        <div class="rim rim-top">⌨ Top Rim — Keyboard Backlight</div>
+        <div class="rim rim-bottom">⏯ Bottom Rim — 1-Finger Scrub · 2-Finger Flick Track · 2× Tap Play</div>
+        <div class="rim rim-left">☀︎ Brightness</div>
+        <div class="rim rim-right">🔊 Volume</div>
+        <span class="corner-tag c-tl">2× Lock</span>
+        <span class="corner-tag c-tr">2× Mute</span>
+        <span class="corner-tag c-bl">2× Exposé</span>
+        <span class="corner-tag c-br">2× Shot</span>
+        <div class="pad-center">
+          <div><strong>92% × 92%</strong> inner trackpad remains 100% untouched</div>
+          <div class="hud-mock">
+            <span>🔊 Volume</span>
+            <div class="hud-bar"><div class="hud-fill"></div></div>
+            <span>72%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="card">
+        <h3>◎ Ultra-Thin 4% Outer Rim</h3>
+        <p>Triggers strictly along the physical outer border on all 4 sides (tunable down to 2% with a live finger visualizer in Settings).</p>
+      </div>
+      <div class="card">
+        <h3>🔒 Stationary Cursor Lock</h3>
+        <p>Your mouse pointer stays frozen at the exact pixel while you slide an edge, and unlocks instantaneously the moment you lift.</p>
+      </div>
+      <div class="card">
+        <h3>⚡ Force Touch Haptics &amp; Pill HUD</h3>
+        <p>Crisp physical trackpad detents on every step paired with a native frosted-glass bottom-center macOS pill HUD.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" id="performance">Built for Zero Bloat</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>WebView / Tauri Trackpad Apps</th>
+          <th>Ozone (Pure Swift + AppKit)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Idle Physical RAM</td>
+          <td>~127 MB</td>
+          <td class="highlight">~12 MB (10× lighter)</td>
+        </tr>
+        <tr>
+          <td>Background Processes</td>
+          <td>7 processes (WebKit + GPU + Net)</td>
+          <td class="highlight">1 native process</td>
+        </tr>
+        <tr>
+          <td>Idle CPU Usage</td>
+          <td>0.0% – 0.3%</td>
+          <td class="highlight">0.0% (100% event-driven)</td>
+        </tr>
+        <tr>
+          <td>App Size</td>
+          <td>~12.5 MB</td>
+          <td class="highlight">1.3 MB</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer>
+      Built natively for macOS · <a href="https://github.com/bhargavram-sec/ozone-mac">GitHub Releases</a> · <a href="https://github.com/bhargavram-sec/homebrew-ozone">Homebrew Tap</a>
+    </footer>
+  </div>
+
+  <script>
+    const cmds = {
+      brew: 'brew install --cask --no-quarantine bhargavram-sec/ozone/ozone',
+      curl: 'curl -fsSL https://bhargavram-sec.github.io/ozone-mac/install.sh | bash'
+    };
+    function setCmd(key, btn) {
+      document.getElementById('cmdText').textContent = cmds[key];
+      document.querySelectorAll('.term-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function copyCmd(btn) {
+      navigator.clipboard.writeText(document.getElementById('cmdText').textContent);
+      const prev = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => btn.textContent = prev, 1500);
+    }
+  </script>
+</body>
+</html>
