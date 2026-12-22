@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ozone — Native Trackpad Controls for macOS</title>
   <meta name="description" content="A lightweight native macOS utility that maps the outer rim of your trackpad to system volume, display brightness, keyboard backlight, and media scrubbing." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #fbfbfd;
@@ -131,36 +134,24 @@
 
     /* Hero */
     .hero {
-      padding: 84px 0 56px;
+      padding: 92px 0 56px;
       text-align: center;
     }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      font-weight: 500;
-      margin-bottom: 24px;
-    }
-    .eyebrow-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #10b981;
-    }
     h1 {
-      font-size: clamp(2.25rem, 4.8vw, 3.5rem);
-      font-weight: 700;
-      letter-spacing: -0.035em;
-      line-height: 1.08;
-      max-width: 720px;
-      margin: 0 auto 20px;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(2.35rem, 4.7vw, 3.45rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.16;
+      max-width: 740px;
+      margin: 0 auto 22px;
+    }
+    h1 em {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.08em;
+      letter-spacing: -0.01em;
     }
     .lead {
       font-size: 1.125rem;
@@ -558,11 +549,7 @@
 
   <main class="container">
     <section class="hero">
-      <div class="eyebrow">
-        <span class="eyebrow-dot"></span>
-        <span>Version 1.0 · Native Swift &amp; AppKit · Universal macOS</span>
-      </div>
-      <h1>Tactile edge controls for your Mac trackpad.</h1>
+      <h1>Tactile edge controls for your <em>Mac trackpad.</em></h1>
       <p class="lead">
         Adjust volume, display brightness, keyboard backlight, and media playback by sliding the outer rim of your trackpad—with native Force Touch haptics and zero cursor drift.
       </p>
