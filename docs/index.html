@@ -3,291 +3,828 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ozone for Mac — Native Trackpad Edge &amp; Corner Controls</title>
-  <meta name="description" content="Turn the outer edges and corners of your MacBook trackpad into tactile hardware controls for volume, brightness, keyboard light, and media scrubbing. Pure Swift, 12 MB RAM." />
-  <link rel="icon" type="image/png" href="ozone-icon.png" />
+  <title>Ozone — Native Trackpad Controls for macOS</title>
+  <meta name="description" content="A lightweight native macOS utility that maps the outer rim of your trackpad to system volume, display brightness, keyboard backlight, and media scrubbing." />
   <style>
     :root {
-      --bg: #060b14;
-      --card: rgba(15, 25, 42, 0.72);
-      --border: rgba(120, 210, 255, 0.16);
-      --cyan: #5ce1ff;
-      --cyan-soft: rgba(92, 225, 255, 0.14);
-      --text: #f3f7fc;
-      --muted: #94a6be;
+      --bg: #fbfbfd;
+      --surface: #ffffff;
+      --surface-subtle: #f4f4f6;
+      --text: #111113;
+      --text-secondary: #52525b;
+      --text-tertiary: #8e8e93;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.14);
+      --btn-bg: #111113;
+      --btn-fg: #ffffff;
+      --btn-hover: #27272a;
+      --pad-bg: linear-gradient(180deg, #f7f7f9 0%, #ededf0 100%);
+      --pad-rim: rgba(0, 0, 0, 0.045);
+      --pad-rim-line: rgba(0, 0, 0, 0.13);
+      --code-bg: #161618;
+      --code-fg: #ececef;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 12px 32px -8px rgba(0, 0, 0, 0.07), 0 2px 6px rgba(0, 0, 0, 0.03);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
-      background:
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.22), transparent),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
-    nav {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 24px 0;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--text); }
-    .brand img { width: 34px; height: 34px; border-radius: 8px; }
-    .nav-links a {
-      color: var(--muted); text-decoration: none; font-size: 0.92rem; margin-left: 22px; transition: color 0.15s;
-    }
-    .nav-links a:hover { color: var(--text); }
 
-    .hero { text-align: center; padding: 56px 0 44px; }
-    .pill-badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
-      background: var(--cyan-soft); border: 1px solid rgba(92, 225, 255, 0.3);
-      color: var(--cyan); font-size: 0.82rem; font-weight: 600; margin-bottom: 22px;
+    [data-theme="dark"] {
+      --bg: #0c0c0e;
+      --surface: #141417;
+      --surface-subtle: #1c1c20;
+      --text: #f4f4f6;
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #71717a;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --btn-bg: #f4f4f6;
+      --btn-fg: #0c0c0e;
+      --btn-hover: #dcdce0;
+      --pad-bg: linear-gradient(180deg, #1b1b1f 0%, #131316 100%);
+      --pad-rim: rgba(255, 255, 255, 0.045);
+      --pad-rim-line: rgba(255, 255, 255, 0.14);
+      --code-bg: #141417;
+      --code-fg: #e4e4e7;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 18px 40px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--text);
+      color: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-right a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-right a:hover { color: var(--text); }
+    .theme-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .theme-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 56px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
     }
     h1 {
-      font-size: clamp(2.3rem, 5vw, 3.7rem);
-      letter-spacing: -0.03em; line-height: 1.1; font-weight: 800;
-      margin-bottom: 18px;
+      font-size: clamp(2.25rem, 4.8vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      max-width: 720px;
+      margin: 0 auto 20px;
     }
-    h1 span {
-      background: linear-gradient(135deg, #ffffff 20%, #5ce1ff 90%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .subtitle {
-      max-width: 630px; margin: 0 auto 32px;
-      color: var(--muted); font-size: 1.12rem;
+    .lead {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0 auto 36px;
+      font-weight: 400;
     }
 
-    .cta-row {
-      display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center;
-      margin-bottom: 26px;
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
     }
     .btn-primary {
-      display: inline-flex; align-items: center; gap: 10px;
-      background: linear-gradient(135deg, #38bdf8, #22d3ee);
-      color: #04101d; font-weight: 700; font-size: 1rem;
-      padding: 14px 28px; border-radius: 14px; text-decoration: none;
-      box-shadow: 0 10px 32px rgba(56, 189, 248, 0.32);
-      transition: transform 0.15s, box-shadow 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 13px 24px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.1s;
     }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 38px rgba(56, 189, 248, 0.45); }
-    .meta-note { color: var(--muted); font-size: 0.83rem; margin-bottom: 34px; }
+    .btn-primary:hover { background: var(--btn-hover); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 13px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-secondary:hover { background: var(--surface-subtle); }
 
-    .terminal-card {
-      max-width: 690px; margin: 0 auto 56px;
-      background: rgba(9, 16, 28, 0.9);
-      border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px 20px; text-align: left;
+    .sys-req {
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+      margin-bottom: 44px;
     }
-    .term-tabs { display: flex; gap: 10px; margin-bottom: 12px; font-size: 0.8rem; }
-    .term-tab {
-      background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,0.1);
-      padding: 4px 12px; border-radius: 999px; cursor: pointer; font-weight: 600;
-    }
-    .term-tab.active { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(92,225,255,0.35); }
-    .cmd-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 0.88rem;
-      color: #dff7ff; overflow-x: auto;
-    }
-    .copy-btn {
-      background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid rgba(255,255,255,0.14);
-      padding: 6px 13px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; flex-shrink: 0;
-    }
-    .copy-btn:hover { background: rgba(255,255,255,0.15); }
 
-    /* Interactive Trackpad Visual */
-    .trackpad-wrap {
-      max-width: 580px; margin: 0 auto 64px;
-      background: linear-gradient(180deg, rgba(22, 34, 55, 0.8), rgba(11, 18, 32, 0.9));
-      border: 1.5px solid rgba(130, 215, 255, 0.25);
-      border-radius: 26px; aspect-ratio: 16 / 10;
-      position: relative; overflow: hidden;
-      box-shadow: 0 24px 64px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.04);
+    /* CLI Install Bar */
+    .cli-box {
+      max-width: 640px;
+      margin: 0 auto 64px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      text-align: left;
     }
-    .rim { position: absolute; background: rgba(92, 225, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 600; color: var(--cyan); }
-    .rim-top { top: 0; left: 0; right: 0; height: 12%; border-bottom: 1px dashed rgba(92,225,255,0.35); }
-    .rim-bottom { bottom: 0; left: 0; right: 0; height: 13%; border-top: 1px dashed rgba(92,225,255,0.35); }
-    .rim-left { top: 12%; bottom: 13%; left: 0; width: 12%; border-right: 1px dashed rgba(92,225,255,0.35); writing-mode: vertical-rl; transform: rotate(180deg); }
-    .rim-right { top: 12%; bottom: 13%; right: 0; width: 12%; border-left: 1px dashed rgba(92,225,255,0.35); writing-mode: vertical-rl; }
-    .corner-tag {
-      position: absolute; font-size: 0.7rem; font-weight: 700;
-      background: rgba(92, 225, 255, 0.22); color: #fff;
-      padding: 3px 8px; border-radius: 7px; border: 1px solid rgba(92,225,255,0.4);
+    .cli-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
     }
-    .c-tl { top: 8px; left: 10px; }
-    .c-tr { top: 8px; right: 10px; }
-    .c-bl { bottom: 8px; left: 10px; }
-    .c-br { bottom: 8px; right: 10px; }
-    .pad-center {
-      position: absolute; inset: 18%; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; color: var(--muted); font-size: 0.9rem; text-align: center;
+    .cli-tabs {
+      display: flex;
+      gap: 6px;
     }
-    .hud-mock {
-      margin-top: 14px; display: inline-flex; align-items: center; gap: 12px;
-      background: rgba(20, 28, 44, 0.92); border: 1px solid rgba(255,255,255,0.16);
-      padding: 9px 18px; border-radius: 999px; box-shadow: 0 10px 26px rgba(0,0,0,0.45);
-      color: var(--text); font-size: 0.82rem; font-weight: 600;
+    .cli-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
     }
-    .hud-bar { width: 110px; height: 5px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
-    .hud-fill { width: 72%; height: 100%; background: #fff; border-radius: 99px; }
+    .cli-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .cli-copy {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .cli-copy:hover { color: var(--text); }
+    .cli-body {
+      padding: 14px 16px;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .cli-prompt { color: var(--text-tertiary); user-select: none; margin-right: 8px; }
 
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 18px; margin-bottom: 64px;
+    /* Hardware Trackpad Diagram */
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 80px;
     }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 24px;
+    .trackpad-hw {
+      max-width: 560px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 10.2;
+      background: var(--pad-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
-    .card h3 { font-size: 1.08rem; margin-bottom: 8px; }
-    .card p { color: var(--muted); font-size: 0.92rem; }
+    .zone-strip {
+      position: absolute;
+      background: var(--pad-rim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+    .z-top {
+      top: 0; left: 0; right: 0; height: 11%;
+      border-bottom: 1px solid var(--pad-rim-line);
+    }
+    .z-bottom {
+      bottom: 0; left: 0; right: 0; height: 12%;
+      border-top: 1px solid var(--pad-rim-line);
+    }
+    .z-left {
+      top: 11%; bottom: 12%; left: 0; width: 10.5%;
+      border-right: 1px solid var(--pad-rim-line);
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+    .z-right {
+      top: 11%; bottom: 12%; right: 0; width: 10.5%;
+      border-left: 1px solid var(--pad-rim-line);
+      writing-mode: vertical-rl;
+    }
+    .corner-dot {
+      position: absolute;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .cd-tl { top: 6px; left: 8px; }
+    .cd-tr { top: 6px; right: 8px; }
+    .cd-bl { bottom: 7px; left: 8px; }
+    .cd-br { bottom: 7px; right: 8px; }
 
-    .section-title { text-align: center; font-size: 1.75rem; font-weight: 800; margin-bottom: 24px; letter-spacing: -0.02em; }
+    .pad-interior {
+      position: absolute;
+      inset: 16%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .pad-caption {
+      font-size: 0.82rem;
+      color: var(--text-tertiary);
+    }
+    .pill-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(24, 24, 27, 0.88);
+      color: #fafafa;
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .pill-bar {
+      width: 96px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+    .pill-fill {
+      width: 68%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 99px;
+    }
+    .pill-pct {
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.76rem;
+    }
 
+    /* Sections */
+    .section {
+      margin-bottom: 84px;
+    }
+    .section-head {
+      margin-bottom: 32px;
+    }
+    .section-head h2 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 6px;
+    }
+    .section-head p {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    /* Feature Grid */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 760px) {
+      .features { grid-template-columns: 1fr; }
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .feature-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .feature-card h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+    .feature-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Gesture Mapping Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
     table {
-      width: 100%; border-collapse: collapse; margin-bottom: 64px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      width: 100%;
+      border-collapse: collapse;
     }
-    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.93rem; }
-    th { color: var(--muted); font-weight: 600; background: rgba(255,255,255,0.03); }
-    .highlight { color: var(--cyan); font-weight: 700; }
+    th, td {
+      padding: 13px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-tertiary);
+      font-weight: 600;
+      background: var(--surface-subtle);
+    }
+    td.strong {
+      font-weight: 600;
+      color: var(--text);
+    }
+    td.muted {
+      color: var(--text-secondary);
+    }
+
+    /* Setup Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 760px) {
+      .steps { grid-template-columns: 1fr; }
+    }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .step-num {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .step-card h3 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .step-card p {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
 
     footer {
-      text-align: center; padding: 36px 0 52px; color: var(--muted);
-      font-size: 0.86rem; border-top: 1px solid rgba(255,255,255,0.06);
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--text-tertiary);
     }
-    footer a { color: var(--cyan); text-decoration: none; }
+    footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      margin-left: 18px;
+    }
+    footer a:hover { color: var(--text); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <nav>
-      <a class="brand" href="#">
-        <img src="ozone-icon.png" alt="Ozone Icon" />
-        <span>Ozone</span>
-      </a>
-      <div class="nav-links">
-        <a href="#gestures">Gestures</a>
-        <a href="#performance">12 MB RAM</a>
-        <a href="https://github.com/bhargavram-sec/ozone-mac/releases">Releases</a>
-      </div>
-    </nav>
+  <header>
+    <div class="container">
+      <nav>
+        <a class="brand" href="#">
+          <span class="brand-mark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="3.2" fill="currentColor"></circle>
+            </svg>
+          </span>
+          <span>Ozone</span>
+        </a>
+        <div class="nav-right">
+          <a href="#gestures">Gestures</a>
+          <a href="#efficiency">Efficiency</a>
+          <a href="#setup">Setup</a>
+          <a href="https://github.com/bhargavram-sec/ozone-mac/releases">Releases</a>
+          <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle color theme" title="Toggle theme">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
 
+  <main class="container">
     <section class="hero">
-      <div class="pill-badge">◎ Pure Native Swift · 12 MB RAM · Universal macOS 14+</div>
-      <h1><span>Your trackpad's outer rim,<br/>turned into tactile hardware dials.</span></h1>
-      <p class="subtitle">
-        Slide the ultra-thin outer border of your MacBook or Magic Trackpad to adjust volume, brightness, keyboard backlight, and scrub media timelines—with Force Touch haptic ticks and zero cursor drift.
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>Version 1.0 · Native Swift &amp; AppKit · Universal macOS</span>
+      </div>
+      <h1>Tactile edge controls for your Mac trackpad.</h1>
+      <p class="lead">
+        Adjust volume, display brightness, keyboard backlight, and media playback by sliding the outer rim of your trackpad—with native Force Touch haptics and zero cursor drift.
       </p>
 
-      <div class="cta-row">
+      <div class="actions">
         <a class="btn-primary" href="https://github.com/bhargavram-sec/ozone-mac/releases/latest/download/Ozone-1.0.0.dmg">
-          ⬇ Download Ozone for macOS (.dmg)
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/>
+          </svg>
+          <span>Download for macOS</span>
+        </a>
+        <a class="btn-secondary" href="https://github.com/bhargavram-sec/ozone-mac/releases">
+          <span>Release Notes</span>
         </a>
       </div>
-      <div class="meta-note">v1.0.0 · Universal Binary (Apple Silicon M1–M5 &amp; Intel) · Free · 1.3 MB</div>
+      <p class="sys-req">Requires macOS 14.0 or later · Apple Silicon (M1–M5) &amp; Intel · 1.5 MB DMG</p>
 
-      <div class="terminal-card">
-        <div class="term-tabs">
-          <button class="term-tab active" onclick="setCmd('brew', this)">Homebrew (Recommended)</button>
-          <button class="term-tab" onclick="setCmd('curl', this)">1-Line Terminal Install</button>
+      <div class="cli-box">
+        <div class="cli-header">
+          <div class="cli-tabs">
+            <button class="cli-tab active" onclick="selectInstall('brew', this)">Homebrew</button>
+            <button class="cli-tab" onclick="selectInstall('curl', this)">Shell Script</button>
+          </div>
+          <button class="cli-copy" onclick="copyInstall(this)">Copy</button>
         </div>
-        <div class="cmd-row">
-          <code id="cmdText">brew install --cask --no-quarantine bhargavram-sec/ozone/ozone</code>
-          <button class="copy-btn" onclick="copyCmd(this)">Copy</button>
+        <div class="cli-body">
+          <span class="cli-prompt">$</span><code id="installCmd">brew install --cask --no-quarantine bhargavram-sec/ozone/ozone</code>
         </div>
       </div>
 
-      <div class="trackpad-wrap" id="gestures">
-        <div class="rim rim-top">⌨ Top Rim — Keyboard Backlight</div>
-        <div class="rim rim-bottom">⏯ Bottom Rim — 1-Finger Scrub · 2-Finger Flick Track · 2× Tap Play</div>
-        <div class="rim rim-left">☀︎ Brightness</div>
-        <div class="rim rim-right">🔊 Volume</div>
-        <span class="corner-tag c-tl">2× Lock</span>
-        <span class="corner-tag c-tr">2× Mute</span>
-        <span class="corner-tag c-bl">2× Exposé</span>
-        <span class="corner-tag c-br">2× Shot</span>
-        <div class="pad-center">
-          <div><strong>92% × 92%</strong> inner trackpad remains 100% untouched</div>
-          <div class="hud-mock">
-            <span>🔊 Volume</span>
-            <div class="hud-bar"><div class="hud-fill"></div></div>
-            <span>72%</span>
+      <div class="diagram-card">
+        <div class="trackpad-hw">
+          <div class="zone-strip z-top">Top Rim — Keyboard Backlight</div>
+          <div class="zone-strip z-bottom">Bottom Rim — Timeline Scrub · 2-Finger Flick · Double-Tap Play</div>
+          <div class="zone-strip z-left">Display Brightness</div>
+          <div class="zone-strip z-right">System Volume</div>
+
+          <span class="corner-dot cd-tl">Lock</span>
+          <span class="corner-dot cd-tr">Mute</span>
+          <span class="corner-dot cd-bl">Mission Control</span>
+          <span class="corner-dot cd-br">Screenshot</span>
+
+          <div class="pad-interior">
+            <div class="pill-preview">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <span>Volume</span>
+              <div class="pill-bar"><div class="pill-fill"></div></div>
+              <span class="pill-pct">68%</span>
+            </div>
+            <span class="pad-caption">Ultra-thin 4% outer perimeter · Inner 92% surface remains untouched</span>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="grid">
-      <div class="card">
-        <h3>◎ Ultra-Thin 4% Outer Rim</h3>
-        <p>Triggers strictly along the physical outer border on all 4 sides (tunable down to 2% with a live finger visualizer in Settings).</p>
+    <section class="section">
+      <div class="section-head">
+        <h2>Engineered to feel built-in</h2>
+        <p>Designed around native macOS frameworks rather than cross-platform web wrappers.</p>
       </div>
-      <div class="card">
-        <h3>🔒 Stationary Cursor Lock</h3>
-        <p>Your mouse pointer stays frozen at the exact pixel while you slide an edge, and unlocks instantaneously the moment you lift.</p>
-      </div>
-      <div class="card">
-        <h3>⚡ Force Touch Haptics &amp; Pill HUD</h3>
-        <p>Crisp physical trackpad detents on every step paired with a native frosted-glass bottom-center macOS pill HUD.</p>
-      </div>
-    </div>
+      <div class="features">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+              <rect x="6" y="7" width="12" height="10" rx="1.5" stroke-dasharray="2 2"></rect>
+            </svg>
+          </div>
+          <h3>4% Precision Perimeter</h3>
+          <p>Activates strictly along the physical outer border on all four sides, with a live touch visualizer in Settings to fine-tune zone width down to 2%.</p>
+        </div>
 
-    <h2 class="section-title" id="performance">Built for Zero Bloat</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Metric</th>
-          <th>WebView / Tauri Trackpad Apps</th>
-          <th>Ozone (Pure Swift + AppKit)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Idle Physical RAM</td>
-          <td>~127 MB</td>
-          <td class="highlight">~12 MB (10× lighter)</td>
-        </tr>
-        <tr>
-          <td>Background Processes</td>
-          <td>7 processes (WebKit + GPU + Net)</td>
-          <td class="highlight">1 native process</td>
-        </tr>
-        <tr>
-          <td>Idle CPU Usage</td>
-          <td>0.0% – 0.3%</td>
-          <td class="highlight">0.0% (100% event-driven)</td>
-        </tr>
-        <tr>
-          <td>App Size</td>
-          <td>~12.5 MB</td>
-          <td class="highlight">1.3 MB</td>
-        </tr>
-      </tbody>
-    </table>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <h3>Stationary Cursor Lock</h3>
+          <p>Freezes pointer movement at the exact pixel while sliding an edge and releases instantaneously upon lifting your finger—zero lag or jumpiness.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12h4l3-9 5 18 3-9h5"></path>
+            </svg>
+          </div>
+          <h3>Force Touch Haptics &amp; HUD</h3>
+          <p>Delivers subtle physical trackpad detents on each increment paired with a native AppKit frosted-glass pill HUD.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="gestures">
+      <div class="section-head">
+        <h2>Gesture reference</h2>
+        <p>Every edge and corner can be toggled or customized individually in Settings.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Trackpad Zone</th>
+              <th>Gesture</th>
+              <th>System Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="strong">Right Outer Edge</td>
+              <td class="muted">1-finger vertical slide</td>
+              <td>System Output Volume</td>
+            </tr>
+            <tr>
+              <td class="strong">Left Outer Edge</td>
+              <td class="muted">1-finger vertical slide</td>
+              <td>Display Brightness</td>
+            </tr>
+            <tr>
+              <td class="strong">Top Outer Edge</td>
+              <td class="muted">1-finger horizontal slide</td>
+              <td>Keyboard Backlight</td>
+            </tr>
+            <tr>
+              <td class="strong">Bottom Outer Edge</td>
+              <td class="muted">1-finger horizontal slide</td>
+              <td>Media Timeline Scrubbing</td>
+            </tr>
+            <tr>
+              <td class="strong">Bottom Outer Edge</td>
+              <td class="muted">2-finger horizontal flick</td>
+              <td>Previous / Next Track</td>
+            </tr>
+            <tr>
+              <td class="strong">Bottom Outer Edge</td>
+              <td class="muted">1-finger double-tap</td>
+              <td>Play / Pause</td>
+            </tr>
+            <tr>
+              <td class="strong">Four Outer Corners</td>
+              <td class="muted">1-finger double-tap</td>
+              <td>Lock Screen, Mute, Mission Control, App Exposé, Show Desktop, or Screenshot</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="efficiency">
+      <div class="section-head">
+        <h2>Resource footprint</h2>
+        <p>Measured idle footprint on Apple Silicon (macOS Activity Monitor).</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>WebView-Based Utilities (Tauri / Electron)</th>
+              <th>Ozone (Native Swift + AppKit)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="muted">Idle Physical Memory</td>
+              <td class="muted">~127 MB</td>
+              <td class="strong">12 MB (10× lower)</td>
+            </tr>
+            <tr>
+              <td class="muted">Background Processes</td>
+              <td class="muted">7 processes (App + WebKit Content/GPU/Net)</td>
+              <td class="strong">1 native process</td>
+            </tr>
+            <tr>
+              <td class="muted">Idle CPU Usage</td>
+              <td class="muted">0.0% – 0.3%</td>
+              <td class="strong">0.0% (strictly event-driven)</td>
+            </tr>
+            <tr>
+              <td class="muted">Application Bundle Size</td>
+              <td class="muted">~12.5 MB</td>
+              <td class="strong">1.5 MB Universal</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="setup">
+      <div class="section-head">
+        <h2>Quick setup</h2>
+        <p>Up and running in under thirty seconds.</p>
+      </div>
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-num">Step 01</div>
+          <h3>Install Ozone</h3>
+          <p>Run the Homebrew command above (recommended) or open <code>Ozone-1.0.0.dmg</code> and drag Ozone into <code>/Applications</code>.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Step 02</div>
+          <h3>Enable Accessibility</h3>
+          <p>Launch Ozone and toggle it on in <strong>System Settings → Privacy &amp; Security → Accessibility</strong> to enable stationary cursor locking.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Step 03</div>
+          <h3>Tune to Taste</h3>
+          <p>Click the menu bar ring icon → <strong>Settings…</strong> to preview live finger positions, adjust rim thickness, or remap corners.</p>
+        </div>
+      </div>
+    </section>
 
     <footer>
-      Built natively for macOS · <a href="https://github.com/bhargavram-sec/ozone-mac">GitHub Releases</a> · <a href="https://github.com/bhargavram-sec/homebrew-ozone">Homebrew Tap</a>
+      <div>© 2026 Ozone for macOS. Native universal utility.</div>
+      <div>
+        <a href="https://github.com/bhargavram-sec/ozone-mac/releases">Releases</a>
+        <a href="https://github.com/bhargavram-sec/homebrew-ozone">Homebrew Tap</a>
+      </div>
     </footer>
-  </div>
+  </main>
 
   <script>
-    const cmds = {
+    (function initTheme() {
+      const saved = localStorage.getItem('ozone-theme');
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('ozone-theme', 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('ozone-theme', 'dark');
+      }
+    }
+
+    const commands = {
       brew: 'brew install --cask --no-quarantine bhargavram-sec/ozone/ozone',
       curl: 'curl -fsSL https://bhargavram-sec.github.io/ozone-mac/install.sh | bash'
     };
-    function setCmd(key, btn) {
-      document.getElementById('cmdText').textContent = cmds[key];
-      document.querySelectorAll('.term-tab').forEach(b => b.classList.remove('active'));
+
+    function selectInstall(key, btn) {
+      document.getElementById('installCmd').textContent = commands[key];
+      document.querySelectorAll('.cli-tab').forEach(el => el.classList.remove('active'));
       btn.classList.add('active');
     }
-    function copyCmd(btn) {
-      navigator.clipboard.writeText(document.getElementById('cmdText').textContent);
-      const prev = btn.textContent;
-      btn.textContent = 'Copied ✓';
-      setTimeout(() => btn.textContent = prev, 1500);
+
+    function copyInstall(btn) {
+      navigator.clipboard.writeText(document.getElementById('installCmd').textContent);
+      const original = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = original; }, 1400);
     }
   </script>
 </body>
