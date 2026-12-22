@@ -10,14 +10,14 @@ Built in pure native **Swift + AppKit** — **12 MB RAM**, **0% idle CPU**, **1 
 
 ## Quick Install (Recommended — Skips Gatekeeper Prompt Automatically)
 
-### Option A: Homebrew (1 command)
-```bash
-brew install --cask --no-quarantine bhargavram-sec/ozone/ozone
-```
-
-### Option B: Direct Terminal Installer (No Homebrew needed)
+### Option A: 1-Line Terminal Installer (Fastest)
 ```bash
 curl -fsSL https://bhargavram-sec.github.io/ozone-mac/install.sh | bash
+```
+
+### Option B: Homebrew
+```bash
+brew tap bhargavram-sec/ozone https://github.com/bhargavram-sec/ozone-mac && brew install --cask --no-quarantine ozone
 ```
 
 ### Option C: Manual `.dmg` Installer

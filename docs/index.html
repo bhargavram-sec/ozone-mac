@@ -570,13 +570,13 @@
       <div class="cli-box">
         <div class="cli-header">
           <div class="cli-tabs">
-            <button class="cli-tab active" onclick="selectInstall('brew', this)">Homebrew</button>
-            <button class="cli-tab" onclick="selectInstall('curl', this)">Shell Script</button>
+            <button class="cli-tab active" onclick="selectInstall('curl', this)">1-Line Install</button>
+            <button class="cli-tab" onclick="selectInstall('brew', this)">Homebrew</button>
           </div>
           <button class="cli-copy" onclick="copyInstall(this)">Copy</button>
         </div>
         <div class="cli-body">
-          <span class="cli-prompt">$</span><code id="installCmd">brew install --cask --no-quarantine bhargavram-sec/ozone/ozone</code>
+          <span class="cli-prompt">$</span><code id="installCmd">curl -fsSL https://bhargavram-sec.github.io/ozone-mac/install.sh | bash</code>
         </div>
       </div>
 
@@ -771,8 +771,8 @@
     <footer>
       <div>© 2026 Ozone for macOS. Native universal utility.</div>
       <div>
+        <a href="https://github.com/bhargavram-sec/ozone-mac">GitHub</a>
         <a href="https://github.com/bhargavram-sec/ozone-mac/releases">Releases</a>
-        <a href="https://github.com/bhargavram-sec/homebrew-ozone">Homebrew Tap</a>
       </div>
     </footer>
   </main>
@@ -797,8 +797,8 @@
     }
 
     const commands = {
-      brew: 'brew install --cask --no-quarantine bhargavram-sec/ozone/ozone',
-      curl: 'curl -fsSL https://bhargavram-sec.github.io/ozone-mac/install.sh | bash'
+      curl: 'curl -fsSL https://bhargavram-sec.github.io/ozone-mac/install.sh | bash',
+      brew: 'brew tap bhargavram-sec/ozone https://github.com/bhargavram-sec/ozone-mac && brew install --cask --no-quarantine ozone'
     };
 
     function selectInstall(key, btn) {
